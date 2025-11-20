@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            padding: 40px 20px;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+        body {
+            text-align: center;
+        }
+        body {
+            min-height: 100vh;
+        }
+        h2 {
+            color: white;
+        }
+        h2 {
+            margin-bottom: 25px;
+        }
+        h2 {
+            font-weight: 700;
+        }
+        h2 {
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        textarea {
+            width: 100%;
+        }
+        textarea {
+            max-width: 600px;
+        }
+        textarea {
+            height: 140px;
+        }
+        textarea {
+            padding: 16px;
+        }
+        textarea {
+            margin: 15px 0;
+        }
+        textarea {
+            border-radius: 16px;
+        }
+        textarea {
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        textarea {
+            font-size: 16px;
+        }
+        textarea {
+            background: rgba(255,255,255,0.9);
+        }
+        textarea {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        textarea:focus {
+            outline: none;
+        }
+        textarea:focus {
+            border-color: #667eea;
+        }
+        textarea:focus {
+            background: white;
+        }
+        select, input {
+            padding: 12px;
+        }
+        select, input {
+            margin: 8px;
+        }
+        select, input {
+            border-radius: 50px;
+        }
+        select, input {
+            border: 2px solid rgba(255,255,255,0.4);
+        }
+        select, input {
+            background: rgba(255,255,255,0.85);
+        }
+        select:hover, input:hover {
+            border-color: #667eea;
+        }
+        button {
+            padding: 14px 28px;
+        }
+        button {
+            margin: 12px 8px;
+        }
+        button {
+            background: #667eea;
+        }
+        button {
+            color: white;
+        }
+        button {
+            border: none;
+        }
+        button {
+            border-radius: 50px;
+        }
+        button {
+            cursor: pointer;
+        }
+        button {
+            font-weight: 600;
+        }
+        button {
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+        }
+        button {
+            transition: all 0.25s ease;
+        }
+        button:hover {
+            background: #5067d8;
+        }
+        button:hover {
+            transform: translateY(-3px);
+        }
+        button:hover {
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(1px);
+        }
+        .controls {
+            display: flex;
+        }
+        .controls {
+            justify-content: center;
+        }
+        .controls {
+            flex-wrap: wrap;
+        }
+        .controls {
+            gap: 16px;
+        }
+        .controls {
+            margin: 25px 0;
+        }
+        .controls {
+            max-width: 600px;
+        }
+        .controls {
+            margin-left: auto;
+        }
+        .controls {
+            margin-right: auto;
+        }
+        input[type="range"] {
+            width: 120px;
+        }
+        select {
+            min-width: 180px;
+        }
+    </style>
+</head>
+<body>
+    <h2>🗣️ Text to Voice</h2>
+    <textarea id="text" placeholder="Type something to speak...">Hello, welcome to Text to Voice app!</textarea>
+    <div class="controls">
+        <select id="voiceSelect"><option>Loading voices...</option></select>
+        <input id="rate" type="range" min="0.5" max="2" step="0.1" value="1" title="Speed">
+        <input id="pitch" type="range" min="0" max="2" step="0.1" value="1" title="Pitch">
+    </div>
+    <button onclick="speak()">🔊 Speak</button>
+    <button onclick="cancel()">⏹️ Cancel</button>
+
+    <script>
+        let synth = speechSynthesis;
+        let voices = [];
+        function populateVoices() {
+            voices = synth.getVoices();
+            let select = document.getElementById('voiceSelect');
+            select.innerHTML = '';
+            if (voices.length === 0) {
+                select.innerHTML = '<option>No voices found</option>';
+                return;
+            }
+            voices.forEach((voice, i) => {
+                let opt = new Option(voice.name + (voice.lang ? ' (' + voice.lang + ')' : ''), i);
+                select.appendChild(opt);
+            });
+        }
+        synth.onvoiceschanged = populateVoices;
+        populateVoices(); // Try once in case voices are already loaded
+        function speak() {
+            cancel();
+            let text = document.getElementById('text').value.trim();
+            if (!text) {
+                alert("Please enter some text to speak!");
+                return;
+            }
+            let msg = new SpeechSynthesisUtterance(text);
+            let selectedVoiceIndex = document.getElementById('voiceSelect').value;
+            msg.voice = voices[selectedVoiceIndex] || voices[0];
+            msg.rate = parseFloat(document.getElementById('rate').value);
+            msg.pitch = parseFloat(document.getElementById('pitch').value);
+            synth.speak(msg);
+        }
+        function cancel() {
+            synth.cancel();
+        }
+    </script>
+</body>
+</html>
